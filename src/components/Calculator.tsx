@@ -13,6 +13,7 @@ import {
 } from "@/components/ui/collapsible";
 import { Accordion, AccordionItem, AccordionTrigger, AccordionContent } from "@/components/ui/accordion";
 import { ChevronDown, Info, Calculator as CalcIcon, Search, HelpCircle, Send, Download, Briefcase, Building2, User } from "lucide-react";
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 import jsPDF from "jspdf";
@@ -304,6 +305,7 @@ const faqItems: { q: string; a: string | React.ReactNode; categories: FaqCategor
   { q: "Waarom moet ik een jaarinkomen op basis van een volledig jaar opgeven als ik tussentijds ben gestart of gestopt?", a: "Het fonds werkt met jaarbedragen om een consistente pensioengrondslag te bepalen. De feitelijke pensioenopbouw wordt vervolgens automatisch naar rato van de deelnameperiode berekend.", categories: ["algemeen"] },
   { q: "Wat doe ik als ik wijzigingen uit het verleden wil doorgeven?", a: "Wijzigingen uit het nabije verleden (vanaf 1 januari 2025) kunt u doorgeven door het juiste pensioengevend inkomen en parttimepercentage voor de juiste periode te vermelden bij SPOA via Mijn Apothekerspensioen.\n\nU kunt wijzigingen uit een verder verleden (voor 1 januari 2025) ook doorgeven aan SPOA. Het fonds beoordeelt of en in hoeverre deze met terugwerkende kracht worden verwerkt, afhankelijk van de situatie en eventueel onderliggende bewijsstukken.", categories: ["algemeen"] },
   { q: "Wat doe ik als ik mijn werkgever heb gemachtigd voor het doorgeven van het pensioengevend inkomen en parttimepercentage?", a: "Uw werkgever kan de gegevens aanleveren, maar u blijft verantwoordelijk voor de juistheid. Controleer daarom periodiek of de aangeleverde gegevens correct zijn verwerkt.", categories: ["loondienst"] },
+  { q: "Welk bruto salaris vul ik in als ik parttime werk?", a: "U vult uw feitelijke bruto salaris in dat u ontvangt op basis van uw parttime dienstverband, zoals vermeld op uw loonstrook (dus niet het 100% stamsalaris). Onderaan vult u uw parttimepercentage in. De rekentool herleidt uw inkomen vervolgens automatisch naar het fulltime pensioengevend inkomen dat u invult in Mijn Apothekerspensioen.", categories: ["loondienst"] },
   { q: "Wat moet ik doen bij een tussentijdse loonstijging?", a: "Bereken voor periode 1 het pensioengevend inkomen (PGI) en het parttimepercentage (PT%). Voer deze gegevens vervolgens in bij Mijn Apothekerspensioen en geef daarbij ook de startdatum van periode 1 op.\n\nHerhaal daarna dezelfde stappen voor periode 2 en registreer tevens de startdatum van periode 2 in Mijn Apothekerspensioen.\n\nHeb je de gegevens van periode 1 al eerder ingevoerd? Dan hoef je alleen nog het pensioengevend inkomen, het parttimepercentage en de startdatum van periode 2 in te vullen.", categories: ["loondienst"] },
   { q: "Mijn vraag staat niet in de Q&A, wat kan ik doen?", a: <ContactForm />, categories: ["algemeen"] },
 ];
@@ -610,6 +612,8 @@ function EuroInputWithPeriod({
   period,
   onPeriodChange,
   placeholder,
+  hint,
+  info,
 }: {
   id: string;
   label: string;
@@ -618,12 +622,29 @@ function EuroInputWithPeriod({
   period: string;
   onPeriodChange: (v: string) => void;
   placeholder?: string;
+  hint?: string;
+  info?: string;
 }) {
   return (
     <div className="flex flex-col gap-1 sm:flex-row sm:items-center sm:gap-4">
-      <Label htmlFor={id} className="text-sm flex-1 min-w-0">
-        {label}
-      </Label>
+      <div className="flex-1 min-w-0">
+        <div className="flex items-center gap-1.5">
+          <Label htmlFor={id} className="text-sm">
+            {label}
+          </Label>
+          {info && (
+            <Popover>
+              <PopoverTrigger asChild>
+                <button type="button" aria-label={`Uitleg bij ${label}`} className="text-primary hover:text-primary/80">
+                  <Info className="h-4 w-4" />
+                </button>
+              </PopoverTrigger>
+              <PopoverContent className="w-80 text-sm">{info}</PopoverContent>
+            </Popover>
+          )}
+        </div>
+        {hint && <p className="text-xs text-muted-foreground">{hint}</p>}
+      </div>
       <div className="flex w-full sm:w-2/5 sm:shrink-0 gap-2">
         <div className="relative flex-1">
           <span className="absolute left-3 top-1/2 -translate-y-1/2 text-sm text-muted-foreground">
@@ -1100,6 +1121,8 @@ function LoondienstForm({ selectedYear, params }: { selectedYear: number; params
       <EuroInputWithPeriod
         id="ld-bruto"
         label="Bruto inkomen"
+        hint="Uw feitelijke bruto salaris volgens uw loonstrook (bij parttime dus níet het 100% stamsalaris)"
+        info="Werkt u parttime? Vul hier uw daadwerkelijke bruto salaris in zoals vermeld op uw loonstrook, en niet het 100% stamsalaris. Onderaan vult u uw parttimepercentage in. De tool rekent dit automatisch om naar een fulltime pensioengevend inkomen."
         value={bruto}
         onChange={handleBrutoChange}
         period={brutoPeriod}
