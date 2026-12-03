@@ -643,7 +643,7 @@ function EuroInputWithPeriod({
             </Popover>
           )}
         </div>
-        {hint && <p className="text-xs text-muted-foreground">{hint}</p>}
+        {hint && <p className="text-xs text-muted-foreground whitespace-pre-line">{hint}</p>}
       </div>
       <div className="flex w-full sm:w-2/5 sm:shrink-0 gap-2">
         <div className="relative flex-1">
@@ -1121,7 +1121,7 @@ function LoondienstForm({ selectedYear, params }: { selectedYear: number; params
       <EuroInputWithPeriod
         id="ld-bruto"
         label="Bruto inkomen"
-        hint="Uw feitelijke bruto salaris volgens uw loonstrook (bij parttime dus níet het 100% stamsalaris)"
+        hint={"Uw feitelijke bruto inkomen volgens uw loonstrook\n(bij parttime dus níet het 100% stamsalaris)"}
         info="Werkt u parttime? Vul hier uw daadwerkelijke bruto salaris in zoals vermeld op uw loonstrook, en niet het 100% stamsalaris. Onderaan vult u uw parttimepercentage in. De tool rekent dit automatisch om naar een fulltime pensioengevend inkomen."
         value={bruto}
         onChange={handleBrutoChange}
