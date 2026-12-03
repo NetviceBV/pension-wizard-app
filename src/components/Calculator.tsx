@@ -1121,7 +1121,7 @@ function LoondienstForm({ selectedYear, params }: { selectedYear: number; params
       <EuroInputWithPeriod
         id="ld-bruto"
         label="Bruto inkomen"
-        hint={"Uw feitelijke bruto inkomen volgens uw loonstrook\n(bij parttime dus níet het 100% stamsalaris)"}
+        hint={"Uw bruto inkomen volgens uw loonstrook\n(bij parttime dus niet het 100% stamsalaris)"}
         info="Werkt u parttime? Vul hier uw daadwerkelijke bruto salaris in zoals vermeld op uw loonstrook, en niet het 100% stamsalaris. Onderaan vult u uw parttimepercentage in. De tool rekent dit automatisch om naar een fulltime pensioengevend inkomen."
         value={bruto}
         onChange={handleBrutoChange}
