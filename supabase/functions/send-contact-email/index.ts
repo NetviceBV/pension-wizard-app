@@ -39,11 +39,21 @@ serve(async (req: Request) => {
       throw new Error('Email service not configured');
     }
 
+    const escapeHtml = (v: string) => v
+      .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+    if ((hasEmail && email.length > 255) || (hasPhone && phone.length > 50) || (hasQuestion && question.length > 5000)) {
+      return new Response(
+        JSON.stringify({ error: 'Invoer is te lang.' }),
+        { status: 400, headers: { 'Content-Type': 'application/json', ...corsHeaders } }
+      );
+    }
+
     // Build simple HTML body
     const lines: string[] = [];
-    if (hasEmail) lines.push(`<p><strong>E-mail:</strong> ${email.trim()}</p>`);
-    if (hasPhone) lines.push(`<p><strong>Telefoon:</strong> ${phone.trim()}</p>`);
-    if (hasQuestion) lines.push(`<p><strong>Vraag:</strong> ${question.trim()}</p>`);
+    if (hasEmail) lines.push(`<p><strong>E-mail:</strong> ${escapeHtml(email.trim())}</p>`);
+    if (hasPhone) lines.push(`<p><strong>Telefoon:</strong> ${escapeHtml(phone.trim())}</p>`);
+    if (hasQuestion) lines.push(`<p><strong>Vraag:</strong> ${escapeHtml(question.trim()).replace(/\n/g, '<br>')}</p>`);
 
     const html = `<h2>Nieuwe vraag via PGI Tool</h2>${lines.join('')}`;
 
@@ -67,14 +77,14 @@ serve(async (req: Request) => {
       body: JSON.stringify(mandrillRequest),
     });
 
-    const responseData = await response.json();
+    await response.text();
 
     if (!response.ok) {
-      console.error('Mandrill API error:', responseData);
+      console.error('Mandrill API error, status:', response.status);
       throw new Error(`Mandrill API error: ${response.status}`);
     }
 
-    console.log('Contact email sent successfully:', responseData);
+    console.log('Contact email sent successfully');
 
     return new Response(
       JSON.stringify({ success: true }),
